@@ -5,6 +5,7 @@ A REST API for a personal media list. It uses Express 5, Prisma 7 with SQLite, a
 ## Docs
 
 - `PRD.md`: what the product does and its business rules, including the open questions. Read it before you change behaviour in `src/media/` or `src/auth/`, or when a task needs a product rule the code does not show.
+- `ROADMAP.md`: the planned tasks in priority order. Read it when you pick the next task or when the user asks what is planned.
 
 ## Reuse before you write
 
