@@ -28,11 +28,28 @@ export const updateMediaSchema = z
     when: (payload) => payload.issues.length === 0,
   });
 
-export const listMediaQuerySchema = z.object({
-  status: mediaStatusSchema.optional(),
-  page: z.coerce.number().int().min(1).default(1),
-  perPage: z.coerce.number().int().min(1).max(100).default(20),
-});
+// A repeated query param arrives as an array, which `z.string` rejects.
+// The value is case-insensitive.
+function singleLowercaseParam(name: string) {
+  return z.string({ error: `${name} must be given once` }).toLowerCase();
+}
+
+export const listMediaQuerySchema = z
+  .object({
+    status: mediaStatusSchema.optional(),
+    page: z.coerce.number().int().min(1).default(1),
+    perPage: z.coerce.number().int().min(1).max(100).default(20),
+    sort: singleLowercaseParam("sort")
+      .pipe(z.enum(["rating"]))
+      .optional(),
+    order: singleLowercaseParam("order")
+      .pipe(z.enum(["asc", "desc"]))
+      .optional(),
+  })
+  .refine((query) => query.order === undefined || query.sort !== undefined, {
+    path: ["order"],
+    error: "order requires sort=rating",
+  });
 
 export const mediaIdParamsSchema = z.object({
   id: z.coerce.number().int().min(1).max(2147483647),

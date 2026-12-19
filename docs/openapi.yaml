@@ -144,7 +144,16 @@ paths:
     get:
       tags: [media]
       summary: List media items
-      description: Returns the current user's items, newest first. A page past the end returns an empty `items` list.
+      description: |
+        Returns the current user's items, newest first. A page past the end
+        returns an empty `items` list.
+
+        With `sort=rating`, the items are in rating order instead. Items
+        without a rating come after all items with a rating, in both
+        directions. Items with the same rating, and items without a rating,
+        are newest first in both directions. The status of an item does not
+        change its place. The list is filtered by `status` first, then put in
+        order, then split into pages.
       security:
         - sessionCookie: []
       parameters:
@@ -166,6 +175,24 @@ paths:
             minimum: 1
             maximum: 100
             default: 20
+        - name: sort
+          in: query
+          description: |
+            Puts the items in rating order. `rating` is the only value. The
+            value is case-insensitive. Send this parameter at most once.
+          schema:
+            type: string
+            enum: [rating]
+        - name: order
+          in: query
+          description: |
+            The direction of the rating order: `desc` is highest rating first,
+            `asc` is lowest rating first. Allowed only together with
+            `sort=rating`; without `order`, the list is highest rating first.
+            The value is case-insensitive. Send this parameter at most once.
+          schema:
+            type: string
+            enum: [asc, desc]
       responses:
         "200":
           description: One page of items.
@@ -174,19 +201,45 @@ paths:
               schema:
                 $ref: "#/components/schemas/MediaPage"
         "400":
-          description: A query parameter is not valid. Unknown query parameters are ignored.
+          description: |
+            A query parameter is not valid. Unknown query parameters are
+            ignored. For `sort` and `order`, this includes a value that is not
+            allowed, an empty value, a parameter sent more than once, and
+            `order` without `sort`. `message` starts with the name of the wrong
+            parameter.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ValidationError"
-              example:
-                message: 'status: Invalid option: expected one of "planned"|"in_progress"|"completed"'
-                errors:
-                  status:
-                    [
-                      'Invalid option: expected one of "planned"|"in_progress"|"completed"',
-                    ]
-                  perPage: ["Too big: expected number to be <=100"]
+              examples:
+                invalidSort:
+                  summary: A value of sort that is not allowed
+                  value:
+                    message: 'sort: Invalid input: expected "rating"'
+                    errors:
+                      sort: ['Invalid input: expected "rating"']
+                repeatedSort:
+                  summary: sort sent more than once
+                  value:
+                    message: "sort: sort must be given once"
+                    errors:
+                      sort: ["sort must be given once"]
+                orderWithoutSort:
+                  summary: order without sort
+                  value:
+                    message: "order: order requires sort=rating"
+                    errors:
+                      order: ["order requires sort=rating"]
+                invalidStatus:
+                  summary: Invalid status and perPage
+                  value:
+                    message: 'status: Invalid option: expected one of "planned"|"in_progress"|"completed"'
+                    errors:
+                      status:
+                        [
+                          'Invalid option: expected one of "planned"|"in_progress"|"completed"',
+                        ]
+                      perPage: ["Too big: expected number to be <=100"]
         "401":
           $ref: "#/components/responses/Unauthorized"
     post:
