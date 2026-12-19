@@ -152,8 +152,9 @@ paths:
         without a rating come after all items with a rating, in both
         directions. Items with the same rating, and items without a rating,
         are newest first in both directions. The status of an item does not
-        change its place. The list is filtered by `status` first, then put in
-        order, then split into pages.
+        change its place. The list is filtered by `status` and `type` first,
+        then put in order, then split into pages. `totalItems` and
+        `totalPages` count only the items that pass the filters.
       security:
         - sessionCookie: []
       parameters:
@@ -162,6 +163,14 @@ paths:
           description: Only items with this status.
           schema:
             $ref: "#/components/schemas/MediaStatus"
+        - name: type
+          in: query
+          description: |
+            Only items of this type. Give one type. The value is
+            case-insensitive. Send this parameter at most once. An empty value
+            is not allowed.
+          schema:
+            $ref: "#/components/schemas/MediaType"
         - name: page
           in: query
           schema:
@@ -203,15 +212,30 @@ paths:
         "400":
           description: |
             A query parameter is not valid. Unknown query parameters are
-            ignored. For `sort` and `order`, this includes a value that is not
-            allowed, an empty value, a parameter sent more than once, and
-            `order` without `sort`. `message` starts with the name of the wrong
+            ignored. For `type`, `sort` and `order`, this includes a value that
+            is not allowed, an empty value and a parameter sent more than once.
+            It also includes `order` without `sort`. `message` starts with the name of the wrong
             parameter.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ValidationError"
               examples:
+                invalidType:
+                  summary: A value of type that is not allowed
+                  value:
+                    message: 'type: Invalid option: expected one of "book"|"movie"|"series"|"game"'
+                    errors:
+                      type:
+                        [
+                          'Invalid option: expected one of "book"|"movie"|"series"|"game"',
+                        ]
+                repeatedType:
+                  summary: type sent more than once
+                  value:
+                    message: "type: type must be given once"
+                    errors:
+                      type: ["type must be given once"]
                 invalidSort:
                   summary: A value of sort that is not allowed
                   value:

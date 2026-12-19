@@ -37,6 +37,7 @@ function singleLowercaseParam(name: string) {
 export const listMediaQuerySchema = z
   .object({
     status: mediaStatusSchema.optional(),
+    type: singleLowercaseParam("type").pipe(mediaTypeSchema).optional(),
     page: z.coerce.number().int().min(1).default(1),
     perPage: z.coerce.number().int().min(1).max(100).default(20),
     sort: singleLowercaseParam("sort")
