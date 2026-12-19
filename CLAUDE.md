@@ -6,6 +6,7 @@ A REST API for a personal media list. It uses Express 5, Prisma 7 with SQLite, a
 
 - `PRD.md`: what the product does and its business rules, including the open questions. Read it before you change behaviour in `src/media/` or `src/auth/`, or when a task needs a product rule the code does not show.
 - `ROADMAP.md`: the planned tasks in priority order. Read it when you pick the next task or when the user asks what is planned.
+- `docs/openapi.yaml`: the OpenAPI description, served with Swagger UI at `/docs`. When you add, remove or change an endpoint, update it in the same change. `npm test` fails when its method and path pairs differ from the routes in `src/app.ts`; it does not check fields, so keep bodies and responses in step yourself.
 - `specs/`: one spec per feature, with its done criteria, edge cases and scope. Read the feature's spec before you plan, build or review that feature.
 
 ## Git
